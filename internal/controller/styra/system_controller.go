@@ -254,14 +254,7 @@ func (r *SystemReconciler) reconcileDeletion(
 		for _, datasource := range system.Spec.Datasources {
 			datasourceID := strings.ToLower(strings.ReplaceAll(datasource.Path, "/", "-"))
 			if err := r.OCP.DeleteSource(ctx, datasourceID); err != nil {
-				var httpErr *httperror.HTTPError
-				if errors.As(err, &httpErr) {
-					if httpErr.StatusCode == http.StatusInternalServerError {
-						continue
-					}
-				}
-				return ctrl.Result{}, ctrlerr.Wrap(err, "Could not delete datasource source in OCP").
-					WithEvent(v1beta1.EventErrorDeleteSourceInOCP)
+				log.Error(err, "Could not delete datasource source in OCP", "datasourceID", datasourceID)
 			}
 		}
 	}
